@@ -161,11 +161,20 @@ font-size:14px;
 Рассчитать
 </button>
 
+<button onclick="savePlyvka()">
+💾 Сохранить плавку
+</button>  
+
 
 <div class="result" id="result">
 Введите данные
 </div>
 
+ <h3>📋 История плавок</h3>
+
+<div id="history">
+Пока нет сохранённых плавок
+</div> 
 
 </div>
 
@@ -260,6 +269,87 @@ document.getElementById("result").innerHTML = `
 
 }
 
+function savePlyvka(){
+
+let slagKg = Number(document.getElementById("slagKg").value);
+let metalKg = Number(document.getElementById("metalKg").value);
+
+if(!slagKg || !metalKg){
+alert("Введите вес шлака и алюминия");
+return;
+}
+
+
+let output = (metalKg / slagKg) * 100;
+
+let date = new Date().toLocaleDateString();
+
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+
+data.push({
+
+date: date,
+slag: slagKg,
+metal: metalKg,
+output: output.toFixed(2)
+
+});
+
+
+localStorage.setItem(
+"plyvki",
+JSON.stringify(data)
+);
+
+
+showHistory();
+
+alert("Плавка сохранена ✅");
+
+}
+
+
+
+function showHistory(){
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+let html = "";
+
+
+data.forEach(item => {
+
+html += `
+
+<div style="
+background:#222;
+padding:10px;
+margin:10px 0;
+border-radius:10px;
+">
+
+📅 ${item.date}<br>
+⚖️ Шлак: ${item.slag} кг<br>
+🔩 Алюминий: ${item.metal} кг<br>
+📈 Выход: ${item.output}%
+
+</div>
+
+`;
+
+});
+
+
+document.getElementById("history").innerHTML =
+html || "Пока нет сохранённых плавок";
+
+}
+
+
+showHistory();
+  
 </script>
 
 </body>
