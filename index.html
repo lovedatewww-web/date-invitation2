@@ -6,6 +6,7 @@
 
 <title>Алюминий калькулятор</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>  
 
 <style>
 
@@ -185,6 +186,10 @@ font-size:14px;
 Пока нет данных
 </div> 
 
+<button onclick="exportPDF()">
+📄 Скачать отчёт PDF
+</button>  
+
 <h3>📊 График выхода алюминия</h3>
 
 <canvas id="outputChart"></canvas>  
@@ -347,8 +352,7 @@ let data = JSON.parse(localStorage.getItem("plyvki")) || [];
 
 let html = "";
 
-
-data.forEach(item => {
+data.forEach((item,index)=>{
 
 html += `
 
@@ -362,9 +366,18 @@ border-radius:10px;
 📅 ${item.date}<br>
 ⚖️ Шлак: ${item.slag} кг<br>
 🔩 Алюминий: ${item.metal} кг<br>
-📈 Выход: ${item.output}%
+
+📈 Выход: ${item.output}%<br>
+
+💰 Прибыль:
+${Number(item.profit || 0).toLocaleString()} тг<br><br>
+
+<button onclick="deletePlyvka(${index})">
+🗑 Удалить
+</button>
 
 </div>
+
 
 `;
 
@@ -375,6 +388,26 @@ document.getElementById("history").innerHTML =
 html || "Пока нет сохранённых плавок";
 
 }
+
+ function deletePlyvka(index){
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+
+data.splice(index,1);
+
+
+localStorage.setItem(
+"plyvki",
+JSON.stringify(data)
+);
+
+
+showHistory();
+showStats();
+showChart();
+
+} 
 
 function showStats(){
 
@@ -506,6 +539,106 @@ beginAtZero:true
 
 
 } 
+
+function exportPDF(){
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+if(data.length === 0){
+
+alert("Нет данных для отчёта");
+
+return;
+
+}
+
+const { jsPDF } = window.jspdf;
+
+let doc = new jsPDF();
+
+let y = 20;
+
+doc.setFontSize(18);
+
+doc.text(
+"Отчёт производства алюминия",
+10,
+y
+);
+
+y += 15;
+
+let totalSlag = 0;
+let totalMetal = 0;
+let totalProfit = 0;
+
+data.forEach(item=>{
+
+totalSlag += Number(item.slag);
+
+totalMetal += Number(item.metal);
+
+totalProfit += Number(item.profit) || 0;
+
+});
+
+doc.setFontSize(12);
+
+doc.text(
+Всего плавок: ${data.length},
+10,
+y
+);
+
+y += 10;
+
+doc.text(
+Шлак: ${totalSlag} кг,
+10,
+y
+);
+
+y += 10;
+
+doc.text(
+Алюминий: ${totalMetal} кг,
+10,
+y
+);
+
+y += 10;
+
+doc.text(
+Прибыль: ${totalProfit} тг,
+10,
+y
+);
+
+y += 20;
+
+doc.text(
+"Список плавок:",
+10,
+y
+);
+
+y += 10;
+
+data.forEach((item,index)=>{
+
+doc.text(
+${index+1}) ${item.slag} кг → ${item.metal} кг | ${item.output}%,
+10,
+y
+);
+
+y += 8;
+
+});
+
+doc.save("otchet_aluminium.pdf");
+
+}  
 
 showHistory();
 showStats();
