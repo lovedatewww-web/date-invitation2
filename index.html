@@ -170,15 +170,22 @@ font-size:14px;
 Введите данные
 </div>
 
- <h3>📋 История плавок</h3>
+
+<h3>📋 История плавок</h3>
 
 <div id="history">
 Пока нет сохранённых плавок
-</div> 
-
 </div>
 
 
+<h3>📊 Статистика</h3>
+
+<div class="result" id="stats">
+Пока нет данных
+</div> 
+
+</div>
+  
 <script>
 
 function calculate(){
@@ -305,6 +312,7 @@ JSON.stringify(data)
 
 
 showHistory();
+showStats();
 
 alert("Плавка сохранена ✅");
 
@@ -347,9 +355,56 @@ html || "Пока нет сохранённых плавок";
 
 }
 
+function showStats(){
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+
+if(data.length === 0){
+
+document.getElementById("stats").innerHTML =
+"Пока нет данных";
+
+return;
+
+}
+
+
+let totalSlag = 0;
+let totalOutput = 0;
+
+
+data.forEach(item=>{
+
+totalSlag += Number(item.slag);
+
+totalOutput += Number(item.output);
+
+});
+
+
+let averageOutput =
+totalOutput / data.length;
+
+
+document.getElementById("stats").innerHTML = `
+
+📋 Всего плавок: ${data.length}<br><br>
+
+⚖️ Всего шлака:
+${totalSlag.toLocaleString()} кг<br><br>
+
+📈 Средний выход:
+${averageOutput.toFixed(2)} %
+
+`;
+
+}  
 
 showHistory();
-  
+showStats();
+
+
 </script>
 
 </body>
