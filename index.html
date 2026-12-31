@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Алюминий калькулятор</title>
+
+<style>
+body{
+font-family:Arial;
+background:#eef2f3;
+padding:20px;
+}
+
+.box{
+max-width:450px;
+margin:auto;
+background:white;
+padding:20px;
+border-radius:20px;
+box-shadow:0 5px 20px #aaa;
+}
+
+h2{
+text-align:center;
+}
+
+input{
+width:100%;
+padding:12px;
+margin:8px 0;
+border-radius:10px;
+border:1px solid #ccc;
+font-size:16px;
+}
+
+button{
+width:100%;
+padding:15px;
+border:0;
+border-radius:12px;
+background:#1976d2;
+color:white;
+font-size:18px;
+margin-top:10px;
+}
+
+.settings{
+background:#f5f5f5;
+padding:15px;
+border-radius:15px;
+margin-bottom:15px;
+}
+
+.result{
+margin-top:20px;
+background:#e8f5e9;
+padding:15px;
+border-radius:15px;
+line-height:1.8;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="box">
+
+<h2>♻️ Алюминий калькулятор</h2>
+
+
+<div class="settings">
+
+<h3>⚙️ Настройки</h3>
+
+Цена шлака (тг/кг)
+<input id="slagPrice" value="25">
+
+Газ (тг/м³)
+<input id="gasPrice" value="92">
+
+Электричество (тг/кВт)
+<input id="electricPrice" value="">
+
+Цена алюминия (тг/кг)
+<input id="aluminumPrice" value="">
+
+Перевозка (тг)
+<input id="transport" value="">
+
+</div>
+
+
+<h3>🔥 Новая плавка</h3>
+
+Вес шлака (кг)
+<input id="slagKg">
+
+Получено алюминия (кг)
+<input id="metalKg">
+
+Расход газа (м³)
+<input id="gas">
+
+Расход электричества (кВт)
+<input id="electric">
+
+
+<button onclick="calculate()">
+Рассчитать
+</button>
+
+
+<div class="result" id="result">
+Введите данные
+</div>
+
+
+</div>
+
+
+<script>
+
+function calculate(){
+
+
+let slagKg =
+Number(document.getElementById("slagKg").value);
+
+let metalKg =
+Number(document.getElementById("metalKg").value);
+
+
+let slagPrice =
+Number(document.getElementById("slagPrice").value);
+
+let gasPrice =
+Number(document.getElementById("gasPrice").value);
+
+let electricPrice =
+Number(document.getElementById("electricPrice").value)||0;
+
+let aluminumPrice =
+Number(document.getElementById("aluminumPrice").value)||0;
+
+let transport =
+Number(document.getElementById("transport").value)||0;
+
+
+let gas =
+Number(document.getElementById("gas").value)||0;
+
+let electric =
+Number(document.getElementById("electric").value)||0;
+
+
+
+let output =
+(metalKg / slagKg)*100;
+
+
+let slagCost =
+slagKg * slagPrice;
+
+
+let gasCost =
+gas * gasPrice;
+
+
+let electricCost =
+electric * electricPrice;
+
+
+let totalCost =
+slagCost + gasCost + electricCost + transport;
+
+
+let income =
+metalKg * aluminumPrice;
+
+
+let profit =
+income - totalCost;
+
+
+document.getElementById("result").innerHTML = `
+
+<b>Выход алюминия:</b> ${output.toFixed(2)} %<br><br>
+
+<b>Стоимость шлака:</b> ${slagCost.toLocaleString()} тг<br>
+
+<b>Газ:</b> ${gasCost.toLocaleString()} тг<br>
+
+<b>Электричество:</b> ${electricCost.toLocaleString()} тг<br>
+
+<b>Перевозка:</b> ${transport.toLocaleString()} тг<br>
+
+<hr>
+
+<b>Общие расходы:</b> ${totalCost.toLocaleString()} тг<br>
+
+<b>Доход:</b> ${income.toLocaleString()} тг<br><br>
+
+<b style="color:green">
+Чистая прибыль: ${profit.toLocaleString()} тг
+</b>
+
+`;
+
+}
+
+</script>
+
+</body>
+</html>
