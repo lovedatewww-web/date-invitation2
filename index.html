@@ -586,7 +586,7 @@ totalProfit += Number(item.profit) || 0;
 doc.setFontSize(12);
 
 doc.text(
-Всего плавок: ${data.length},
+Всего плавок: ${data.length}`,
 10,
 y
 );
@@ -594,7 +594,7 @@ y
 y += 10;
 
 doc.text(
-Шлак: ${totalSlag} кг,
+Шлак: ${totalSlag} кг`,
 10,
 y
 );
@@ -602,7 +602,7 @@ y
 y += 10;
 
 doc.text(
-Алюминий: ${totalMetal} кг,
+Алюминий: ${totalMetal} кг`,
 10,
 y
 );
@@ -628,7 +628,7 @@ y += 10;
 data.forEach((item,index)=>{
 
 doc.text(
-${index+1}) ${item.slag} кг → ${item.metal} кг | ${item.output}%,
+`${index+1}) ${item.slag} кг → ${item.metal} кг | ${item.output}%,
 10,
 y
 );
