@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Алюминий калькулятор</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
 <style>
 
@@ -184,6 +185,10 @@ font-size:14px;
 Пока нет данных
 </div> 
 
+<h3>📊 График выхода алюминия</h3>
+
+<canvas id="outputChart"></canvas>  
+
 </div>
   
 <script>
@@ -289,6 +294,21 @@ return;
 
 let output = (metalKg / slagKg) * 100;
 
+let aluminumPrice =
+Number(document.getElementById("aluminumPrice").value)||0;
+
+let slagPrice =
+Number(document.getElementById("slagPrice").value)||0;
+
+let slagCost =
+slagKg * slagPrice;
+
+let income =
+metalKg * aluminumPrice;
+
+let profit =
+income - slagCost; 
+
 let date = new Date().toLocaleDateString();
 
 
@@ -300,7 +320,8 @@ data.push({
 date: date,
 slag: slagKg,
 metal: metalKg,
-output: output.toFixed(2)
+output: output.toFixed(2),
+profit: profit
 
 });
 
@@ -310,9 +331,9 @@ localStorage.setItem(
 JSON.stringify(data)
 );
 
-
 showHistory();
 showStats();
+showChart();
 
 alert("Плавка сохранена ✅");
 
@@ -371,14 +392,28 @@ return;
 
 
 let totalSlag = 0;
+let totalMetal = 0;
 let totalOutput = 0;
+let totalProfit = 0;
+let bestProfit = 0;
 
 
 data.forEach(item=>{
 
 totalSlag += Number(item.slag);
 
+totalMetal += Number(item.metal);
+
 totalOutput += Number(item.output);
+
+totalProfit += Number(item.profit) || 0;
+
+
+if(Number(item.profit) > bestProfit){
+
+bestProfit = Number(item.profit);
+
+}
 
 });
 
@@ -394,18 +429,90 @@ document.getElementById("stats").innerHTML = `
 ⚖️ Всего шлака:
 ${totalSlag.toLocaleString()} кг<br><br>
 
+🔩 Всего алюминия:
+${totalMetal.toLocaleString()} кг<br><br>
+
 📈 Средний выход:
-${averageOutput.toFixed(2)} %
+${averageOutput.toFixed(2)} %<br><br>
+
+💰 Общая прибыль:
+${totalProfit.toLocaleString()} тг<br><br>
+
+🏆 Лучшая плавка:
+${bestProfit.toLocaleString()} тг
 
 `;
 
 }  
 
+ function showChart(){
+
+let data = JSON.parse(localStorage.getItem("plyvki")) || [];
+
+
+let labels = [];
+let outputs = [];
+
+
+data.forEach((item,index)=>{
+
+labels.push("Плавка " + (index+1));
+
+outputs.push(Number(item.output));
+
+});
+
+
+let ctx = document.getElementById("outputChart");
+
+
+new Chart(ctx, {
+
+type:"line",
+
+data:{
+
+labels:labels,
+
+datasets:[{
+
+label:"Выход алюминия %",
+
+data:outputs,
+
+borderWidth:3
+
+}]
+
+},
+
+options:{
+
+responsive:true,
+
+scales:{
+
+y:{
+
+beginAtZero:true
+
+}
+
+}
+
+}
+
+});
+
+
+} 
+
 showHistory();
 showStats();
+showChart();
 
 
 </script>
-
+  
 </body>
 </html>
